@@ -11,6 +11,8 @@
 
 ---
 
+> This repository is a copy of [ChitrakshiRathi12/Explainable-AI-based-Glioma-Prognosis-Prediction-](https://github.com/ChitrakshiRathi12/Explainable-AI-based-Glioma-Prognosis-Prediction-). See [Authors](#authors) for credit.
+
 ## Overview
 
 Gliomas account for 30–33% of all brain tumors and nearly 78% of malignant brain tumors in adults. Accurate prognosis prediction is critical for personalized treatment planning, yet conventional diagnostic methods rely on invasive procedures and manual interpretation. This research addresses that gap by building a comprehensive ML/DL pipeline over the TCGA and CGGA datasets, enhanced with six feature selection and explainability techniques to identify the most prognostically significant biomarkers.
@@ -30,6 +32,8 @@ The best-performing configuration — **XGBoost with PCA-based feature selection
 ---
 
 ## Key Results
+
+These are the results reported by the authors. The datasets and saved outputs are not included here, so they cannot be reproduced from this repository alone.
 
 | Model | Best Feature Selection | Highlight Metric |
 |---|---|---|
@@ -81,63 +85,61 @@ Dataset → Preprocessing → Augmentation → Train/Test Split (70:30)
 - **GBM** — Sequential weak learner ensemble
 - **CNN** — Spatial feature learning via convolution layers
 - **RNN** — Sequential dependency modelling via hidden states
+- **KNN** and **Random Forest** — Additional comparison models
+
+`Model_selection.py` also compares models automatically with AutoGluon.
 
 ### Evaluation Metrics
 Accuracy, Precision, Recall, F1-Score, ROC-AUC, Log Loss, MCC, Kappa Score, Specificity
 
 ---
 
-## Installation
+## Repository Structure
 
-```bash
-# Clone the repository
-git clone https://github.com/ChitrakshiRathi12/Explainable-AI-based-Glioma-Prognosis-Prediction-.git
-cd Explainable-AI-based-Glioma-Prognosis-Prediction-
-
-# Create virtual environment
-python -m venv venv
-source venv/bin/activate        # On Windows: venv\Scripts\activate
-
-# Install dependencies
-pip install -r requirements.txt
-```
+| Path | Contents |
+|---|---|
+| `Data_Split.py` | Splits the augmented dataset 70:30 into training and test files |
+| `Feature_Selection/` | Training and test scripts for each feature selection method |
+| `Models/` | One folder per model, with a training and a test script for each method |
+| `Feature_selection.py` | Compares accuracy across models and methods |
+| `Model_selection.py` | AutoGluon model comparison |
+| `AutogluonModels/`, `catboost_info/` | Files saved by earlier training runs |
 
 ---
 
-## Requirements
+## Installation
 
-```txt
-tensorflow>=2.10
-scikit-learn>=1.1
-xgboost>=1.7
-autogluon
-catboost
-shap
-lime
-pandas
-numpy
-matplotlib
-seaborn
-scipy
+```bash
+git clone https://github.com/Siddhu1710/Major-Project-2025.git
+cd Major-Project-2025
+
+python -m venv venv
+source venv/bin/activate        # On Windows: venv\Scripts\activate
+
+pip install tensorflow scikit-learn xgboost autogluon catboost shap lime pandas numpy matplotlib seaborn
 ```
 
 ---
 
 ## Usage
 
+The scripts read their data from fixed paths such as `C:\Users\Chitrakshi\Downloads\train_data.csv`. **Change these paths to your own before running anything.** You also need the augmented TCGA dataset, `augmented_TCGA_GBM_LGG_Mutations_5x.csv`, which is not included.
+
 ```bash
-# Run feature selection
-python Feature_selection.py
+# 1. Create the training and test files
+python Data_Split.py
 
-# Train CNN with PCA features (best performing)
-python CNN_PCA_train.py
+# 2. Train and test one model, for example XGBoost with the PCA features
+cd Models/XGBoost
+python XGBoost_PCA_test.py
 
-# Evaluate on test set
-python CNN_PCA_test.py
-
-# Compare all models across feature selection methods
-python CNN_comparison.py
+# 3. Compare feature selection methods for that model
+python XGBoost_Comparison.py
 ```
+
+Each test script imports its matching training script, so running the test script trains the model too. `RNN` and `SVM` have comparison scripts as well.
+
+`Feature_selection.py` imports scripts from several model folders, so those folders must be on your `PYTHONPATH`.
 
 ---
 
@@ -149,6 +151,13 @@ python CNN_comparison.py
 - **LIME** underperformed relative to other methods, particularly in MCC and Kappa metrics
 - SHAP analysis confirmed **IDH1, Age at Diagnosis, TP53, and PTEN** as the most critical prognostic features
 - XGBoost + PCA achieved the best overall results across all evaluation metrics, with minimal log loss
+
+---
+
+## Limitations
+
+- The split is made after the dataset has been augmented. Near-copies of the same patient can land in both the training and test sets, which can make the scores look better than they would on new patients.
+- This is a research project and has not been clinically validated.
 
 ---
 
@@ -200,18 +209,4 @@ If you use this work, please cite:
 
 ## License
 
-This project is licensed under the MIT License. See [LICENSE](LICENSE) for details.(PCC)Measures linear correlation; identified IDH1, TP53, ATRX as keyPrincipal Component Analysis (PCA)Dimensionality reduction while retaining maximum varianceSHAPShapley-value-based global feature importance explanationLIMELocal surrogate model for per-instance prediction explanationPermutation Feature Importance (PFI)Importance via accuracy drop on feature shuffling
-
-Models Implemented
-
-
-SVM — Hyperplane-based binary classification
-XGBoost — Regularized gradient boosted decision trees
-GBM — Sequential weak learner ensemble
-CNN — Spatial feature learning via convolution layers
-RNN — Sequential dependency modelling via hidden states
-
-
-Evaluation Metrics
-
-Accuracy, Precision, Recall, F1-Score, ROC-AUC, Log Loss, MCC, Kappa Score, Specificity
+This project is licensed under the MIT License. See [LICENSE](LICENSE) for details.
